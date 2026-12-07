@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<script>try{var t=localStorage.getItem("theme");if(t&&t!=="auto")document.documentElement.dataset.theme=t}catch(e){}</script>
+<title>{% block title %}RuangTanya{% endblock %}</title>
+<meta name="description" content="RuangTanya, asisten AI untuk bertanya dan mendapat jawaban dengan cepat.">
+<meta name="theme-color" content="#f6f7fb">
+<script>(function(){var m=document.querySelector('meta[name=theme-color]'),q=matchMedia("(prefers-color-scheme:dark)");function u(){var t=document.documentElement.dataset.theme,d=t?t==="dark":q.matches;m.content=d?"#101116":"#f6f7fb"}window.__tc=u;u();q.addEventListener("change",u)})()</script>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='og-image.png') }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RuangTanya">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="RuangTanya: Tanya apa saja, dijawab AI">
+<meta property="og:description" content="Ringkas teks, jelaskan konsep, dan bantu coding. Masuk dan mulai bertanya.">
+<meta property="og:url" content="{{ request.url }}">
+<meta property="og:image" content="{{ url_for('static', filename='og-image.png', _external=True) }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Logo RuangTanya">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RuangTanya: Tanya apa saja, dijawab AI">
+<meta name="twitter:description" content="Ringkas teks, jelaskan konsep, dan bantu coding. Masuk dan mulai bertanya.">
+<meta name="twitter:image" content="{{ url_for('static', filename='og-image.png', _external=True) }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb;--panel:#fff;--side:#fff;--ink:#16171d;--muted:#5f6472;--line:#e4e6ee;--soft:#eef0f8;
+  --accent:#4f5bd5;--accent-ink:#fff;--accent-soft:#e9ebfb;--me:#4f5bd5;--me-ink:#fff;
+  --bad:#c4254a;--bad-bg:#fdecef;--ok:#12805c;--ok-bg:#e4f7ef;
+  --shadow:0 1px 2px rgba(22,23,29,.05),0 12px 28px -14px rgba(22,23,29,.18);
+  color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#101116;--panel:#1a1b23;--side:#14151b;--ink:#ececf2;--muted:#a3a7b6;--line:#2a2c37;--soft:#22242e;
+  --accent:#8f9bf7;--accent-ink:#0d0f2a;--accent-soft:#23264a;--me:#4f5bd5;--me-ink:#fff;
+  --bad:#ff8fa8;--bad-bg:#3d1830;--ok:#6fe0b8;--ok-bg:#123a30;--shadow:0 12px 28px -14px rgba(0,0,0,.65);color-scheme:dark}}
+:root[data-theme=dark]{
+  --bg:#101116;--panel:#1a1b23;--side:#14151b;--ink:#ececf2;--muted:#a3a7b6;--line:#2a2c37;--soft:#22242e;
+  --accent:#8f9bf7;--accent-ink:#0d0f2a;--accent-soft:#23264a;--me:#4f5bd5;--me-ink:#fff;
+  --bad:#ff8fa8;--bad-bg:#3d1830;--ok:#6fe0b8;--ok-bg:#123a30;--shadow:0 12px 28px -14px rgba(0,0,0,.65);color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+a{color:var(--accent);font-weight:500;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+h1,h2,h3{letter-spacing:-.02em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Tombol */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500;transition:background .15s,border-color .15s,filter .15s}
+.btn:hover{background:var(--soft)}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent);filter:brightness(1.08)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.linkbtn{background:none;border:0;color:var(--accent);font-weight:500;cursor:pointer;padding:0}
+.linkbtn:hover{text-decoration:underline;text-underline-offset:3px}
+.icon-btn{display:grid;place-items:center;width:40px;height:40px;border:0;background:none;border-radius:12px;cursor:pointer;color:var(--ink)}
+.icon-btn:hover{background:var(--soft)}
+
+/* Merek */
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;letter-spacing:-.01em}
+.brand img{width:30px;height:30px;border-radius:9px}
+
+/* Pesan */
+.flash{padding:10px 14px;border-radius:12px;margin-bottom:14px;font-size:14px}
+.flash.error{background:var(--bad-bg);color:var(--bad);animation:shake .35s}
+.flash.success{background:var(--ok-bg);color:var(--ok)}
+
+/* Halaman masuk/daftar */
+.auth{min-height:100%;display:grid;place-items:center;padding:24px}
+.card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:36px 32px 30px;box-shadow:var(--shadow);animation:fade .3s both}
+.card .brand{flex-direction:column;gap:12px;font-size:15px;color:var(--muted);font-weight:500}
+.card .brand img{width:52px;height:52px;border-radius:15px}
+.card h1{font-size:24px;font-weight:600;text-align:center;margin:20px 0 6px}
+.card .sub{color:var(--muted);text-align:center;margin:0 0 26px}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:500;font-size:13px;margin-bottom:6px}
+.field input{width:100%;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .15s,box-shadow .15s}
+.field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background:var(--panel)}
+.field input:user-invalid{border-color:var(--bad)}
+.card .btn{width:100%;min-height:46px;margin-top:6px}
+.card .alt{text-align:center;margin:22px 0 0;color:var(--muted);font-size:14px}
+.pw{position:relative}.pw input{padding-right:48px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:38px;height:38px;border:0;background:none;color:var(--muted);border-radius:10px;cursor:pointer}
+.eye:hover{color:var(--ink);background:var(--soft)}
+.meter{margin:-6px 0 16px}.track{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;transition:width .3s,background .3s}
+.meter[data-s="1"] i{width:25%;background:var(--bad)}.meter[data-s="2"] i{width:50%;background:#c98a00}
+.meter[data-s="3"] i{width:75%;background:var(--ok)}.meter[data-s="4"] i{width:100%;background:var(--ok)}
+.meter small{color:var(--muted);font-size:12px}
+
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+{% block body %}{% endblock %}
+<script>
+(function(){
+var EYE='<svg class="ic" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    OFF='<svg class="ic" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A16.7 16.7 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+document.querySelectorAll('input[type=password]').forEach(function(i){
+  if(i.closest('dialog'))return;
+  var w=document.createElement('div');w.className='pw';i.parentNode.insertBefore(w,i);w.appendChild(i);
+  var b=document.createElement('button');b.type='button';b.className='eye';b.innerHTML=EYE;b.setAttribute('aria-label','Tampilkan password');
+  b.onclick=function(){var s=i.type==='password';i.type=s?'text':'password';b.innerHTML=s?OFF:EYE;b.setAttribute('aria-label',s?'Sembunyikan password':'Tampilkan password')};w.appendChild(b);
+  if(i.autocomplete==='new-password'){i.minLength=8;var m=document.createElement('div');m.className='meter';m.innerHTML='<div class="track"><i></i></div><small></small>';w.after(m);
+    i.addEventListener('input',function(){var v=i.value,n=0;if(v.length>=8)n++;if(/[A-Z]/.test(v)&&/[a-z]/.test(v))n++;if(/\d/.test(v))n++;if(/[^\w\s]/.test(v)||v.length>=14)n++;m.dataset.s=v?Math.max(n,1):0;m.querySelector('small').textContent=v?['','Lemah','Cukup','Kuat','Sangat kuat'][Math.max(n,1)]:''})}
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dashboard admin — RuangTanya{% endblock %}
+{% block head %}
+<meta name="robots" content="noindex">
+<style>
+.atop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+.atop .who{display:flex;align-items:center;gap:16px;color:var(--muted)}.atop form{margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 20px 60px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:30px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.stat b{display:block;font-size:28px;letter-spacing:-.02em;line-height:1.2;color:var(--accent)}
+.stat span{color:var(--muted);font-size:13px}
+h2{font-size:16px;font-weight:600;margin:0 0 12px}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow-x:auto;margin-bottom:30px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.c{max-width:420px;overflow-wrap:anywhere;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:24px}
+.sq{width:100%;max-width:360px;height:42px;padding:0 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.sq:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+</style>
+{% endblock %}
+{% block body %}
+<header class="atop">
+  <div class="brand"><img src="{{ url_for('static', filename='logo.svg') }}" alt="">RuangTanya Admin</div>
+  <div class="who"><span>{{ username }}</span><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="linkbtn">Keluar</button></form></div>
+</header>
+<div class="wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}{% for cat, msg in messages %}<div class="flash {{ cat }}" role="alert">{{ msg }}</div>{% endfor %}{% endwith %}
+  <div class="stats">
+    <div class="stat"><b>{{ total_users }}</b><span>Pengguna</span></div>
+    <div class="stat"><b>{{ total_messages }}</b><span>Total pesan</span></div>
+  </div>
+
+  <h2>Pengguna</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Username</th><th>Peran</th><th>Terdaftar</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr><td>{{ u.username }}</td><td>{{ 'Admin' if u.role == 'admin' else 'Pengguna' }}</td><td>{{ u.created_at[:10] if u.created_at }}</td><td>{{ 'Aktif' if u.active else 'Nonaktif' }}</td><td>{% if u.role != 'admin' %}<form method="post" action="{{ url_for('admin_user', uid=u.id, action='toggle') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="linkbtn">Aktif/nonaktif</button></form> · <form method="post" action="{{ url_for('admin_user', uid=u.id, action='reset') }}" style="display:inline" onsubmit="return confirm('Buat password baru?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="linkbtn">Reset password</button></form> · <form method="post" action="{{ url_for('admin_user', uid=u.id, action='delete') }}" style="display:inline" onsubmit="return confirm('Hapus pengguna beserta seluruh percakapannya?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="linkbtn">Hapus</button></form>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+
+  <h2>100 pesan terbaru</h2>
+  <form method="get"><input class="sq" name="q" value="{{ q }}" placeholder="Cari pesan atau pengguna…" aria-label="Cari"></form>
+  <div class="tbl"><table>
+    <thead><tr><th>Pengguna</th><th>Percakapan</th><th>Pengirim</th><th>Isi</th></tr></thead>
+    <tbody>
+    {% for c in chats %}
+      <tr><td>{{ c.username }}</td><td>{{ c.project_title }}</td><td>{{ 'Pengguna' if c.sender == 'user' else 'Bot' }}</td><td class="c">{{ c.content[:200] }}{{ '…' if c.content|length > 200 }}</td></tr>
+    {% else %}
+      <tr><td colspan="4" class="empty">Belum ada pesan.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

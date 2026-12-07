@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Masuk — RuangTanya{% endblock %}
+{% block body %}
+<main class="auth">
+  <div class="card">
+    <div class="brand"><img src="{{ url_for('static', filename='logo.svg') }}" alt="">RuangTanya</div>
+    <h1>Selamat datang kembali</h1>
+    <p class="sub">Masuk untuk melanjutkan percakapan Anda.</p>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash {{ cat }}" role="alert">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required autofocus></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary" type="submit">Masuk</button>
+    </form>
+    <p class="alt">Belum punya akun? <a href="{{ url_for('register') }}">Daftar</a></p>
+  </div>
+</main>
+{% endblock %}
